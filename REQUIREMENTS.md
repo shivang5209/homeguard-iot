@@ -100,4 +100,3 @@ Firebase Google sign-in does not automatically authorize AWS operations. Direct 
 - Firebase Hosting: https://firebase.google.com/products/hosting/
 - AWS Device Shadows: https://docs.aws.amazon.com/iot/latest/developerguide/iot-device-shadows.html
 - AWS IoT to DynamoDB: https://docs.aws.amazon.com/iot/latest/developerguide/iot-ddb-rule.html
-
