@@ -1,8 +1,14 @@
 # HomeGuard Flutter source
 
-Android and web dashboard modules, prepared while Flutter is being installed. No Flutter/Dart analysis, tests, builds or dependency installation have been run. Source readiness does not imply compilation has been verified.
+Android and web dashboard modules. Platform files have been generated with Flutter 3.50.3 and dependencies restored from the local cache. Web compilation and Dart analysis were attempted but Windows Application Control blocked SDK executables before validation completed. No project tests have been run; this source has not yet been verified to compile.
 
-## Finish setup after installing Flutter
+## Run after installing Flutter
+
+Run `start-flutter.cmd` from the repository root to launch the web dashboard in Edge on port 3100. This differs from the original Node.js prototype on port 3000. Android Studio is not required for the web target. Keep the Flutter terminal open for development.
+
+The launcher sets PUB_CACHE to the standard Windows user package cache if not already configured, avoiding redundant first-run unpacking of the SDK's preload archives.
+
+The Android/web scaffolds are already included. On a fresh checkout, restore packages with `flutter pub get` inside this folder. Only use the generation helper below if platform files need regenerating:
 
 From the repository root:
 
@@ -13,7 +19,7 @@ flutter pub get
 flutter run -d edge
 ```
 
-The preparation script generates Android/web platform files using the installed SDK, keeping a backup of and restoring the hand-written modules. It uses `--no-pub`; it does not download packages, analyze, test or build. Review generated changes before committing. Generated platform source belongs in Git once available; SDK caches and build output do not.
+The preparation script generates Android/web platform files using the installed SDK, keeping a backup of and restoring the hand-written modules. It uses `--no-pub`; the helper itself does not download packages, analyze, test or build. Review regenerated changes before committing. SDK caches and build output do not belong in Git.
 
 Use `flutter devices` to find an Android phone/emulator and then `flutter run -d <device-id>`. Android SDK setup and licences must be completed locally. To validate later, run `flutter analyze`, then add/run widget and repository tests before claiming the Flutter app is verified. No starter tests are supplied as passing evidence.
 
@@ -56,4 +62,13 @@ Real LAN scanning remains a Windows laptop agent responsibility; a cloud databas
 
 ## Repository size
 
-Only hand-written source and small configuration files are included in this milestone. No Flutter SDK, APK, build folder, emulator, asset downloads or third-party runtime packages are included. Add the generated `pubspec.lock` after `flutter pub get` to pin application dependencies. Keep `android/local.properties` and build caches out of Git.
+Hand-written source, generated platform source, small starter icons, and a dependency lockfile are included. No Flutter SDK, APK, build folder, emulator or installed package caches are included. `pubspec.lock` pins application dependencies. Keep `android/local.properties` and build caches out of Git.
+
+## Current Windows execution blocker
+
+On this demonstration laptop, Windows Application Control blocked:
+
+- `bin/cache/artifacts/engine/windows-x64/impellerc.exe`, needed for Flutter's web shader assets.
+- `bin/cache/dart-sdk/bin/dartaotruntime.exe`, needed by the analysis server.
+
+An authorized device administrator must review these official SDK executables through the applicable Windows security policy. Do not turn off security protections or assume the block is caused by Android Studio. No exceptions or security-policy changes were made by this project. After the toolchain is approved, rerun the web launcher and then perform analysis and UI validation.

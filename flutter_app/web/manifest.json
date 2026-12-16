@@ -1,0 +1,19 @@
+{
+    "name": "HomeGuard Smart Home Security",
+    "short_name": "HomeGuard",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#f5f7f8",
+    "theme_color": "#087e70",
+    "description": "Your smart home security workspace.",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
