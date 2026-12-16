@@ -8,7 +8,11 @@ if errorlevel 1 (
   exit /b 1
 )
 if not defined PUB_CACHE set "PUB_CACHE=%LOCALAPPDATA%\Pub\Cache"
-call flutter run -d edge --web-hostname=127.0.0.1 --web-port=3100
+if exist "firebase-web.json" (
+  call flutter run -d edge --web-hostname=localhost --web-port=3100 --dart-define-from-file=firebase-web.json
+) else (
+  call flutter run -d edge --web-hostname=localhost --web-port=3100
+)
 set "HOMEGUARD_EXIT=%ERRORLEVEL%"
 if not "%HOMEGUARD_EXIT%"=="0" pause
 exit /b %HOMEGUARD_EXIT%

@@ -4,12 +4,18 @@ import '../../../domain/home_models.dart';
 import 'shared_widgets.dart';
 
 class ActivityPanel extends StatelessWidget {
-  const ActivityPanel({super.key, required this.events});
+  const ActivityPanel({super.key, required this.events, this.liveFirestore = false});
   final List<HomeEvent> events;
+  final bool liveFirestore;
   @override
   Widget build(BuildContext context) => SectionPanel(
-        title: 'Recent activity', subtitle: 'Changes in this demonstration session.', trailing: const LabelBadge('DEMO LOG'),
-        footer: Text('Latest 8 events · In-memory session only', style: Theme.of(context).textTheme.bodySmall),
+        title: 'Recent activity',
+        subtitle: liveFirestore ? 'Live events synced from Cloud Firestore.' : 'Changes in this demonstration session.',
+        trailing: LabelBadge(liveFirestore ? 'LIVE LOG' : 'DEMO LOG'),
+        footer: Text(
+          liveFirestore ? 'Latest 8 events · Cloud Firestore' : 'Latest 8 events · In-memory session only',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         child: Column(children: [
           if (events.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('No events yet.')),
           for (final event in events.take(8)) Container(

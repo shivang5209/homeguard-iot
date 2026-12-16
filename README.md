@@ -56,10 +56,15 @@ On the phone open `http://<laptop-Wi-Fi-IP>:3000`; use `ipconfig` to find that I
 
 Everything that represents devices/hardware is explicitly labelled as a simulator. Demo scan only refreshes sample data. Approval does not change router access. Simulator LED commands are acknowledged by software, not physical hardware. Automatic simulation keeps lights on while motion is active; clearing motion turns them off. A physical PIR off-delay is part of the hardware milestone.
 
+## Hardware: NodeMCU firmware and laptop agent
+
+- [firmware/](firmware/README.md): NodeMCU 1.0 (ESP-12E, ESP8266) sketch for PlatformIO or the Arduino IDE. LEDs on D1/D2, PIR on D5; manual, automatic (off-delay) and armed (alert cooldown) modes run on the board; USB serial JSON protocol at 115200 baud.
+- [bridge/](bridge/README.md): Python agent that forwards pending Firestore commands to the board, waits for its ack, and writes command status, `state/current` and events. It reads the service-account key from the path in `HOMEGUARD_FIREBASE_CREDENTIALS` (kept out of Git). Start it with `bridge\run-bridge.cmd`.
+
 ## Remaining integrations
 
-- Real local network scanner and USB serial agent.
-- ESP32 firmware, physical LED/PIR validation, and command expiry/acknowledgement handling.
+- Real local network scanner (the USB serial agent is in `bridge/`; it leaves `scan_lan` commands and `lastScan` to the scanner).
+- Physical LED/PIR validation on the NodeMCU. The firmware and bridge are written and tested against a simulator, but have not yet run on the real board.
 - Firebase Google sign-in, explicit home membership, Firestore and tested security rules.
 - Hosted web build; Flutter/Android APK if needed.
 - Voice commands and optional AWS IoT extension.

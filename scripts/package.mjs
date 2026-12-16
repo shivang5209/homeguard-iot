@@ -16,7 +16,7 @@ try {
   await mkdir(sourceDir);
   // Explicit allowlist: local settings, saved data, Git history and credentials
   // never enter the distribution, even if ignored files exist in the checkout.
-  for (const file of ['public', 'scripts', 'test', '.github', '.env.example', '.gitignore', 'package.json', 'package-lock.json', 'server.mjs', 'config.mjs', 'README.md', 'REQUIREMENTS.md', 'SETUP.md', 'setup.cmd', 'start.cmd', 'start-flutter.cmd', 'test.cmd']) {
+  for (const file of ['public', 'scripts', 'test', '.github', '.env.example', '.gitignore', 'package.json', 'package-lock.json', 'server.mjs', 'config.mjs', 'README.md', 'REQUIREMENTS.md', 'SETUP.md', 'setup.cmd', 'start.cmd', 'start-flutter.cmd', 'run-phone.cmd', 'test.cmd']) {
     await cp(path.join(root, file), path.join(sourceDir, file), { recursive: true });
   }
   const flutterRoot = path.join(root, 'flutter_app');

@@ -54,22 +54,36 @@ class LabelBadge extends StatelessWidget {
 }
 
 class ScopePanel extends StatelessWidget {
-  const ScopePanel({super.key});
+  const ScopePanel({super.key, this.liveFirestore = false});
+  final bool liveFirestore;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(23),
-        decoration: BoxDecoration(color: const Color(0xFFEAF1ED), border: Border.all(color: const Color(0xFFDDE8E0)), borderRadius: BorderRadius.circular(14)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [Icon(Icons.shield_outlined, size: 20, color: AppColors.primary), SizedBox(width: 8), Text('SECURITY SCOPE', style: TextStyle(fontSize: 10, letterSpacing: 1, color: AppColors.primary))]),
-          const SizedBox(height: 20),
-          const Text('Visibility is the first layer of security.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, height: 1.3, color: Color(0xFF355D48))),
-          const SizedBox(height: 14),
-          Text('Review unfamiliar devices before trusting them. Unknown does not automatically mean malicious.', style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 18),
-          for (final text in ['Inventory approvals are simulated', 'No network firewall is connected', 'Google sign-in and cloud sync pending']) Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Icon(Icons.info_outline, size: 15, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall))]),
-          ),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final bullets = liveFirestore
+        ? const [
+            'Approvals update Firestore inventory only',
+            'No router or network firewall is connected',
+            'LAN scan & LEDs require the laptop agent',
+          ]
+        : const [
+            'Inventory approvals are simulated',
+            'No network firewall is connected',
+            'Sign in with Google for live Firestore sync',
+          ];
+    return Container(
+      padding: const EdgeInsets.all(23),
+      decoration: BoxDecoration(color: const Color(0xFFEAF1ED), border: Border.all(color: const Color(0xFFDDE8E0)), borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [Icon(Icons.shield_outlined, size: 20, color: AppColors.primary), SizedBox(width: 8), Text('SECURITY SCOPE', style: TextStyle(fontSize: 10, letterSpacing: 1, color: AppColors.primary))]),
+        const SizedBox(height: 20),
+        const Text('Visibility is the first layer of security.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, height: 1.3, color: Color(0xFF355D48))),
+        const SizedBox(height: 14),
+        Text('Review unfamiliar devices before trusting them. Unknown does not automatically mean malicious.', style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 18),
+        for (final text in bullets) Padding(
+          padding: const EdgeInsets.only(bottom: 9),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [const Icon(Icons.info_outline, size: 15, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall))]),
+        ),
+      ]),
+    );
+  }
 }

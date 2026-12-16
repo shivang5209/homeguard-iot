@@ -23,6 +23,14 @@ flutter_app/android/local.properties
 flutter_app/android/key.properties
 flutter_app/android/app/google-services.json
 flutter_app/lib/firebase_options.dart
+flutter_app/firebase-web.json
 flutter_app/*.iml
 *.jks
 *.keystore
+# Hardware bridge / firmware (local-only files)
+secrets/
+bridge/.venv/
+bridge/.env
+firmware/.pio/
+firmware/host-test/fwsim
+firmware/host-test/fwsim.exe

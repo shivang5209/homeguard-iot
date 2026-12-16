@@ -23,6 +23,10 @@ The preparation script generates Android/web platform files using the installed 
 
 Use `flutter devices` to find an Android phone/emulator and then `flutter run -d <device-id>`. Android SDK setup and licences must be completed locally. To validate later, run `flutter analyze`, then add/run widget and repository tests before claiming the Flutter app is verified. No starter tests are supplied as passing evidence.
 
+For a physical phone, enable USB debugging, authorize the laptop on the phone, and use `run-phone.cmd <device-id>` from the repository root. The launcher runs Flutter from the terminal; Android Studio can remain closed. Gradle is configured with a 2 GB Java heap limit, two workers and parallel builds disabled to reduce build memory pressure. Other processes, including Kotlin and Dart, use additional memory.
+
+The connected physical phone was detected and authorized on this laptop. An Android debug launch was attempted, but Windows Application Control blocked `dartaotruntime.exe` before compilation; no APK was installed or started by that attempt.
+
 ## Modules
 
 | Path | Responsibility |

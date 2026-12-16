@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'firebase/firebase_bootstrap.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const HomeGuardApp());
+  final bootstrap = await FirebaseBootstrap.initialize();
+  runApp(HomeGuardApp(bootstrap: bootstrap));
 }

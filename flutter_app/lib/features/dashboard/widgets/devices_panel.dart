@@ -41,7 +41,9 @@ class _DevicesPanelState extends State<DevicesPanel> {
   Future<void> _details(BuildContext context, HomeDevice device) => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
         title: Text(device.name),
         content: SizedBox(width: 360, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Sample record. Approval updates the inventory; it does not change router access.'),
+          Text(controller.snapshot.simulator
+              ? 'Sample record. Approval updates the inventory; it does not change router access.'
+              : 'Firestore inventory record. Approval updates classification; it does not change router access.'),
           const SizedBox(height: 20),
           for (final row in [('Type', device.kind), ('IP address', device.ip), ('MAC', device.mac), ('Status', device.approved ? 'Approved' : 'Unknown'), ('Last sample', device.lastSeen.toLocal().toString().split('.').first)]) Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -55,11 +57,12 @@ class _DevicesPanelState extends State<DevicesPanel> {
   Widget build(BuildContext context) {
     final devices = controller.visibleDevices;
     final lastScan = controller.snapshot.lastScan;
+    final live = !controller.snapshot.simulator;
     return SectionPanel(
       title: 'Network devices · ${controller.snapshot.devices.length}',
       subtitle: 'Review who belongs on your home network.',
-      trailing: const LabelBadge('SAMPLE DATA'),
-      footer: Wrap(spacing: 15, runSpacing: 8, alignment: WrapAlignment.spaceBetween, children: [Text(lastScan == null ? 'Sample scan not yet run' : 'Sample refresh ${relativeTime(lastScan)}', style: Theme.of(context).textTheme.bodySmall), Text('Approval ≠ network blocking', style: Theme.of(context).textTheme.bodySmall)]),
+      trailing: LabelBadge(live ? 'FIRESTORE' : 'SAMPLE DATA'),
+      footer: Wrap(spacing: 15, runSpacing: 8, alignment: WrapAlignment.spaceBetween, children: [Text(lastScan == null ? (live ? 'No LAN scan reported yet' : 'Sample scan not yet run') : '${live ? 'Last scan' : 'Sample refresh'} ${relativeTime(lastScan)}', style: Theme.of(context).textTheme.bodySmall), Text('Approval ≠ network blocking', style: Theme.of(context).textTheme.bodySmall)]),
       child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 18), child: LayoutBuilder(builder: (context, constraints) {
           final search = TextField(controller: _search, onChanged: controller.search, decoration: const InputDecoration(prefixIcon: Icon(Icons.search, size: 20), hintText: 'Search name, IP or MAC', labelText: 'Search devices'), style: const TextStyle(fontSize: 13));

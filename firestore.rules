@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnPersonalHome(homeId) {
+      return isSignedIn() && homeId == request.auth.uid;
+    }
+
+    function isHomeMember(homeId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/homes/$(homeId)/members/$(request.auth.uid));
+    }
+
+    // Deny everything by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /homes/{homeId} {
+      allow read: if isHomeMember(homeId);
+      allow create: if isOwnPersonalHome(homeId);
+      allow update: if isHomeMember(homeId) &&
+        get(/databases/$(database)/documents/homes/$(homeId)/members/$(request.auth.uid)).data.role == 'owner' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinCode']) &&
+        request.resource.data.joinCode is string;
+
+      // Users can read only their own membership document to verify provisioning.
+      // Signed-in users can self-provision their own personal home (homeId == uid),
+      // or join an existing home by supplying the matching secret joinCode.
+      match /members/{uid} {
+        allow read: if isSignedIn() && request.auth.uid == uid;
+        allow create: if isSignedIn() && uid == request.auth.uid && (
+          (isOwnPersonalHome(homeId) && request.resource.data.role == 'owner') ||
+          (
+            request.resource.data.role == 'member' &&
+            request.resource.data.joinCode is string &&
+            get(/databases/$(database)/documents/homes/$(homeId)).data.joinCode is string &&
+            request.resource.data.joinCode == get(/databases/$(database)/documents/homes/$(homeId)).data.joinCode
+          )
+        );
+      }
+
+      // Authorized home members can read devices and toggle only approval metadata.
+      // Personal homes may seed initial sample devices.
+      match /devices/{deviceId} {
+        allow read: if isHomeMember(homeId);
+        allow create: if isOwnPersonalHome(homeId);
+        allow update: if isHomeMember(homeId) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['approved', 'updatedBy', 'updatedAt']) &&
+          request.resource.data.approved is bool &&
+          request.resource.data.updatedBy == request.auth.uid;
+      }
+
+      // Hardware state & agent heartbeat are read-only for shared/hardware homes (e.g. home-main).
+      // Only the trusted laptop agent writes state/current there; personal homes can initialize their own state.
+      match /state/{docId} {
+        allow read: if isHomeMember(homeId);
+        allow create, update: if isOwnPersonalHome(homeId);
+      }
+
+      // Clients can read commands and queue new pending commands with their UID.
+      match /commands/{commandId} {
+        allow read: if isHomeMember(homeId);
+        allow create: if isHomeMember(homeId) &&
+          request.resource.data.createdBy == request.auth.uid &&
+          request.resource.data.status == 'pending' &&
+          request.resource.data.type in ['set_light', 'set_mode', 'scan_lan'];
+      }
+
+      // Clients can read events and append client-originated audit entries.
+      match /events/{eventId} {
+        allow read: if isHomeMember(homeId);
+        allow create: if isHomeMember(homeId) &&
+          request.resource.data.actorUid == request.auth.uid &&
+          request.resource.data.title is string &&
+          request.resource.data.detail is string &&
+          request.resource.data.level in ['info', 'success', 'warning', 'danger'];
+      }
+    }
+  }
+}

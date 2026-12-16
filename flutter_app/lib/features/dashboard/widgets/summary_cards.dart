@@ -8,11 +8,12 @@ class SummaryCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final live = !snapshot.simulator;
     final values = [
-      ('Discovered devices', '${snapshot.devices.length}', 'Sample network inventory', Icons.devices_outlined, AppColors.primary, AppColors.softGreen),
-      ('Approved devices', '${snapshot.approvedCount}', 'Owner-reviewed samples', Icons.verified_user_outlined, const Color(0xFF4D8A5E), const Color(0xFFEEF5EC)),
+      ('Discovered devices', '${snapshot.devices.length}', live ? 'Firestore home inventory' : 'Sample network inventory', Icons.devices_outlined, AppColors.primary, AppColors.softGreen),
+      ('Approved devices', '${snapshot.approvedCount}', live ? 'Owner-approved devices' : 'Owner-reviewed samples', Icons.verified_user_outlined, const Color(0xFF4D8A5E), const Color(0xFFEEF5EC)),
       ('Unknown devices', '${snapshot.unknownCount}', 'Awaiting your review', Icons.warning_amber_rounded, AppColors.warning, AppColors.softWarning),
-      ('Lights switched on', '${snapshot.lightsOn}', 'Of ${snapshot.lights.length} simulated lights', Icons.lightbulb_outline, const Color(0xFF657DB6), const Color(0xFFEEF1FB)),
+      ('Lights switched on', '${snapshot.lightsOn}', 'Of ${snapshot.lights.length} ${live ? 'reported' : 'simulated'} lights', Icons.lightbulb_outline, const Color(0xFF657DB6), const Color(0xFFEEF1FB)),
     ];
     return LayoutBuilder(builder: (context, constraints) {
       final columns = constraints.maxWidth >= 1000 ? 4 : constraints.maxWidth >= 300 ? 2 : 1;
