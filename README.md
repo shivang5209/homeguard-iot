@@ -2,6 +2,12 @@
 
 Responsive smart-home security dashboard prototype for desktop and phone browsers. Node.js 20.18.0+ is required. The current runtime has no third-party dependencies.
 
+## Flutter Android and web source
+
+The modular Dart version is in [flutter_app](flutter_app/README.md), with a responsive dashboard, device table/cards, lighting/motion controls and an in-memory demonstration repository. It is prepared source: Flutter installation, platform generation, package restoration, analysis and compilation are pending. No Flutter tests or builds have been run.
+
+After the SDK installation finishes, generate platform files using `scripts/prepare-flutter.ps1`, then follow the Flutter README. Android package ID: `com.shivang.homeguard`. Firebase and the real Windows agent will connect through a repository interface in a later step.
+
 ## Install on another Windows computer
 
 Download/clone the project, extract it if zipped, then run:

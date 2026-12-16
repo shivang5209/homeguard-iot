@@ -13,3 +13,16 @@ firestore-debug.log*
 *.key
 *service-account*.json
 *serviceAccount*.json
+# Flutter SDK outputs and machine-local Android settings
+flutter_app/.dart_tool/
+flutter_app/build/
+flutter_app/.flutter-plugins*
+flutter_app/.idea/
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+flutter_app/android/key.properties
+flutter_app/android/app/google-services.json
+flutter_app/lib/firebase_options.dart
+flutter_app/*.iml
+*.jks
+*.keystore

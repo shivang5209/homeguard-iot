@@ -19,6 +19,17 @@ try {
   for (const file of ['public', 'scripts', 'test', '.github', '.env.example', '.gitignore', 'package.json', 'package-lock.json', 'server.mjs', 'config.mjs', 'README.md', 'REQUIREMENTS.md', 'SETUP.md', 'setup.cmd', 'start.cmd', 'test.cmd']) {
     await cp(path.join(root, file), path.join(sourceDir, file), { recursive: true });
   }
+  const flutterRoot = path.join(root, 'flutter_app');
+  await cp(flutterRoot, path.join(sourceDir, 'flutter_app'), {
+    recursive: true,
+    filter: source => {
+      const parts = path.relative(flutterRoot, source).split(path.sep);
+      const name = path.basename(source);
+      return !parts.some(part => ['.dart_tool', 'build', '.idea', '.gradle', '.git'].includes(part))
+        && !['local.properties', 'key.properties', 'google-services.json', 'firebase_options.dart', '.env'].includes(name)
+        && !name.startsWith('.flutter-plugins') && !/\.(jks|keystore|iml|pem|key)$/.test(name);
+    }
+  });
   await mkdir(path.join(root, 'dist'), { recursive: true });
   const stagedZip = path.join(staging, 'homeguard.zip');
   execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory($env:HOMEGUARD_PACKAGE_SOURCE, $env:HOMEGUARD_PACKAGE_OUTPUT, [System.IO.Compression.CompressionLevel]::Optimal, $true)"], {
